@@ -418,7 +418,10 @@ int main(int argc, char** argv) {
         out << "\n  ],\n";
     }
 
-    // 7. Millennial Ghost Delay Scaling (just above E_+ = 346.3728 at yzero=400, lam=0.8, kap=0.4, Tc=2.8, Lmax=420, mode=3)
+    // 7. Delayed Tipping Near E_+ = 346.3674 (yzero=400, lam=0.8, kap=0.4, Tc=2.8, Lmax=420, eta_C=0.7, mode=3)
+    //    NOTE: At kap=0.4, eta_C=0.7 the lower equilibrium loses stability via Hopf at E_H = 340.78 GtC < E_+,
+    //    so this is NOT a saddle-node ghost delay; see src/stability_and_delay.cpp for runs below/at E_+ and for
+    //    true Delta E^{-1/2} saddle-node ghost scaling at kap=0.73 where the lower branch stays stable up to E_+.
     {
         // Compute exact E_+ numerically to 1e-10
         const double chi = 1.0 + 1.0 / 0.41 + 0.7;
