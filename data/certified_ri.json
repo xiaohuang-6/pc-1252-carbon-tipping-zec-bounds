@@ -2,17 +2,17 @@
   "bistable_modelA_E320": {
     "params": {"E_cum":320,"lam":0.8,"kap":0.4,"Tc":2.8,"Lmax":420,"tau_tip":20,"eta_C":0.7,"mode":3},
     "order": 6, "eps_libm": 1e-13,
-    "fast_yzero20_t100": {"T":[3.4857060411,3.4857060489],"R":[404.4496008267,404.4496012456],"max_rad_T":6.1266787199e-09,"max_rad_R":9.0489828608e-07,"T_inf_lower_bound":3.1397577293},
-    "slow_yzero400_t4500": {"T":[2.4389055270,2.4389055326],"R":[43.1721559106,43.1721572854],"max_rad_T":2.9836391135e-09,"max_rad_R":7.1767649956e-07,"lyapunov_certified":true,"r_in":4.5762071127e-01,"r_cap":5.7202588909e-01,"sylvester_min_pivot":9.6219683520e-01,"T_eq_lower":2.4390113890,"T_cap_all_time":2.4412319660,"R_eq_lower":43.1977669606,"R_cap_all_time":43.3893210926},
-    "certified_T_inf_gap_lower_bound_K":0.6985257632,
-    "certified_R_ratio_lower_bound":9.3214088315
+    "fast_yzero20_t1500": {"switch_t":[135.687500000000000,135.689453125000000],"T":[3.156012782042909,3.156012919969975],"R":[410.076687637426119,410.076687702419406],"max_rad_T":3.664807781689206e-07,"max_rad_R":8.085243052846636e-08,"frozen_lyapunov_certified":true,"r_in":20.665042259386621,"r_cap":25.831302824233277,"T_max_ellipsoid":3.283110427432141,"max_gap_ellipsoid":-12.008968734513473,"sylvester_min_pivot":0.957817791868829,"T_inf_interval":[3.150069190520299,3.150069190647628],"T_inf_lower_bound":3.150069190520299},
+    "slow_yzero400_t5600": {"saw_switch":false,"T":[2.438999065811789,2.438999071900053],"R":[43.194784958061299,43.194786370681783],"max_rad_T":3.141221949221063e-09,"max_rad_R":7.560001549222762e-07,"active_cone_certified":true,"alpha":0.015,"rho":0.004,"gamma0":0.010,"gamma_perp":0.009,"z1_entry":[-0.002982200024473,-0.002980619970989],"entry_ratio":0.002549727119185,"g_margin":0.013170736273003,"mu_eff":0.001955323132858,"wall_margin":0.003050881289908,"q_wall_min_pivot":0.674735142865805,"T_star_interval":[2.439011388947259,2.439011389110240],"R_star_interval":[43.197766941473276,43.197766979363323],"T_cap_cone":2.439011744622802,"R_cap_cone":43.197789469732854},
+    "certified_T_inf_gap_lower_bound_K":0.711057801410060,
+    "certified_R_ratio_lower_bound":9.493006613821733
   },
   "monotone_modelA_E780": {
     "params": {"E_cum":780,"lam":1.0,"kap":0.73,"Tc":2.8,"Lmax":300,"tau_tip":20,"eta_C":0.7,"mode":3},
     "order": 6, "eps_libm": 1e-13,
-    "fast_yzero30_t80": {"T":[2.9741440540,2.9741440644],"R":[217.5042882582,217.5042906866],"max_rad_T":5.2083186652e-09,"max_rad_R":1.2141819070e-06,"T_inf_lower_bound":2.8559639234},
-    "slow_yzero400_t2800": {"T":[2.7084854459,2.7084854507],"R":[109.8213928471,109.8213950581],"max_rad_T":4.9237511845e-09,"max_rad_R":2.0272809138e-06,"lyapunov_certified":true,"r_in":2.4537382544e-01,"r_cap":3.0671728180e-01,"sylvester_min_pivot":8.0449212150e-01,"T_eq_lower":2.7085293897,"T_cap_all_time":2.7096759045,"R_eq_lower":109.8412114494,"R_cap_all_time":109.9482998107},
-    "certified_T_inf_gap_lower_bound_K":0.1462880188,
-    "certified_R_ratio_lower_bound":1.9782414883
+    "fast_yzero30_t1500": {"switch_t":[85.197265625000000,85.199218750000000],"T":[2.857877618746149,2.857878337147996],"R":[218.059313765153775,218.059314294565468],"max_rad_T":1.159986852794504e-06,"max_rad_R":2.647058465754526e-07,"frozen_lyapunov_certified":true,"r_in":2.152775313173933,"r_cap":2.690969141467416,"T_max_ellipsoid":2.872816812902373,"max_gap_ellipsoid":-35.803216378807775,"sylvester_min_pivot":0.990642845269409,"T_inf_interval":[2.856712954433988,2.856712955150215],"T_inf_lower_bound":2.856712954433988},
+    "slow_yzero400_t3300": {"saw_switch":false,"T":[2.708522437431105,2.708522442371498],"R":[109.838075870190352,109.838078136724719],"max_rad_T":4.934974207060350e-09,"max_rad_R":2.031824152481932e-06,"active_cone_certified":true,"alpha":0.015,"rho":0.005,"gamma0":0.010,"gamma_perp":0.009,"z1_entry":[-0.003135346274689,-0.003133486911365],"entry_ratio":0.011839120016887,"g_margin":0.035350279493545,"mu_eff":0.003688106676608,"wall_margin":0.002456245523331,"q_wall_min_pivot":0.477169352168293,"T_star_interval":[2.708529389710023,2.708529389715116],"R_star_interval":[109.841211448664553,109.841211450778275],"T_cap_cone":2.708529773170679,"R_cap_cone":109.841244026208515},
+    "certified_T_inf_gap_lower_bound_K":0.148183564718873,
+    "certified_R_ratio_lower_bound":1.985223131509888
   }
 }

@@ -22,7 +22,7 @@ PREC = 60
 EXPECTED_SHA256 = {
     "data/archive_audit.json": "c8e9459c4fd8fcbe71aefbe7da9279285bb77eb1b546f5d410bdd9f90b3d79c2",
     "data/suite_results.json.gz": "aa0cf85f1b7bbc0d9bf4180f48ccd4f45b707b318df63ce141d37531e5536720",
-    "data/certified_ri.json": "602a57ee74d6b7c07ad0218f8b73642d210fa9c9457769f80dd3197620fd67dc",
+    "data/certified_ri.json": "7a8f5ce506683e90e78bb3c1fff7a80e126052cbb16fb3daf5211073fff648a4",
     "data/stability_and_delay.json": "769a924de169eb00d0c66c79ec6e0fb6db6b2734f45a73d1dad6397ae20e690a",
 }
 
@@ -586,7 +586,7 @@ def main():
     print("[PASS 2/8] Archive forensic audit (4096 replicas, +0.55 GtC exact Riemann identity, mode 1 collapse <= 0.0073 K)")
     checks += 1
 
-    # [3] Theorem 1 & 2: 60-digit Outward-Rounded Cusp-Fold Manifold & CDR Hysteresis Gap
+    # [3] 60-digit Outward-Rounded Cusp-Fold Manifold & CDR Hysteresis Gap
     cusp_A = [
         ("L300_Tc1.8", "300", "1.8", "1.4", "2.2", "0.813", "0.818"),
         ("L420_Tc1.8", "420", "1.8", "1.4", "2.2", "1.032", "1.038"),
@@ -666,43 +666,110 @@ def main():
     h_only = kw[(0.8, 0.0, 0.75)]
     assert c_only["ZEC100"] > base["ZEC100"] + 0.5 and c_only["ZEC50"] > 0.0
     assert h_only["ZEC100"] < base["ZEC100"] - 0.6
-    # Independent check of c_only & h_only
+    # Independent check of c_only & h_only plus non-monotonicity counterexamples for eta_C > 0 on ZEC_200!
     rc = rk4_model_A(660, 30, 0.8, 0.73, 1.8, 0.0, 2, eta_C=0.9, eta_H=0.0, dt=0.1, tmax=400.0)
     rh = rk4_model_A(660, 30, 0.8, 0.73, 1.8, 0.0, 2, eta_C=0.0, eta_H=0.75, dt=0.1, tmax=400.0)
     assert abs(rc[3] - c_only["ZEC100"]) < 1e-3 and abs(rh[3] - h_only["ZEC100"]) < 1e-3
+
+    def zec200_model_A(E_cum, yzero, kap, eta_C, lam=0.8, Tc=1.8):
+        y = [1.4, 0.4, 300.0, 190.0, 125.0, 0.0]
+
+        def rhs_z(t, y):
+            T, D, A, S, L, R = y
+            e = (2.0 * E_cum / yzero) * (1.0 - t / yzero) if 0.0 <= t < yzero else 0.0
+            f = 1.0 / (1.0 + math.exp(max(-500.0, min(500.0, -6.0 * (T - Tc)))))
+            oc = 0.012 * (A - 0.41 * S - 12.0 * T) * (1.0 - eta_C * f)
+            so = 0.024 * (0.7 * A - L - 13.0 * T - R)
+            q = kap * (T - D)
+            return [(5.35 * math.log(1.0 + A / 593.6) - lam * T - q) / 8.0, q / 110.0, e - oc - so, oc, so, 0.0]
+
+        t = 0.0
+        Tz = T200 = 0.0
+        for a, b in ((0.0, yzero), (yzero, yzero + 210.0)):
+            n = max(1, int(math.ceil((b - a) / 0.1)))
+            h = (b - a) / n
+            for i in range(n):
+                t0, T0 = t, y[0]
+                k1 = rhs_z(t, y)
+                k2 = rhs_z(t + 0.5 * h, [y[j] + 0.5 * h * k1[j] for j in range(6)])
+                k3 = rhs_z(t + 0.5 * h, [y[j] + 0.5 * h * k2[j] for j in range(6)])
+                k4 = rhs_z(t + h, [y[j] + h * k3[j] for j in range(6)])
+                y = [y[j] + (h / 6.0) * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]) for j in range(6)]
+                t = a + (i + 1) * h
+                if t0 <= yzero + 200.0 <= t:
+                    T200 = T0 + (y[0] - T0) * (yzero + 200.0 - t0) / (t - t0)
+            if b == yzero:
+                Tz = y[0]
+        return T200 - Tz
+
+    z200_a0 = zec200_model_A(660.0, 200.0, 0.73, 0.0)
+    z200_a7 = zec200_model_A(660.0, 200.0, 0.73, 0.7)
+    z200_b0 = zec200_model_A(1200.0, 300.0, 0.4, 0.0)
+    z200_b7 = zec200_model_A(1200.0, 300.0, 0.4, 0.7)
+    assert z200_a7 < z200_a0 and abs(z200_a0 - 0.1190) < 0.001 and abs(z200_a7 - 0.1108) < 0.001
+    assert z200_b7 < z200_b0 and abs(z200_b0 - 0.0306) < 0.001 and abs(z200_b7 - (-0.1412)) < 0.001
     print(
         f"[PASS 4/8] Convergence (RK4 err {conv[-1]['rk4_err_T_end']:.2e}, mass {conv[-1]['rk4_mass_err']:.2e}), "
-        f"super-additivity (+{row_ref['superadd_T_peak']:.4f} K), opposite-sign kinetic ZEC "
-        f"(etaC: {c_only['ZEC100']:+.3f} vs etaH: {h_only['ZEC100']:+.3f})"
+        f"super-additivity (+{row_ref['superadd_T_peak']:.4f} K), kinetic ZEC "
+        f"(short ramp etaC: {c_only['ZEC100']:+.3f} vs etaH: {h_only['ZEC100']:+.3f}; "
+        f"long-ramp etaC counterex ZEC200: {z200_a0:+.3f}->{z200_a7:+.3f}, {z200_b0:+.3f}->{z200_b7:+.3f} K)"
     )
     checks += 1
 
-    # [5] Theorem 4: Certified Interval Rate-Induced Tipping Cross-Check (60-digit re-verification!)
-    bist = cert["bistable_modelA_E320"]
-    assert bist["slow_yzero400_t4500"]["lyapunov_certified"] is True
-    assert bist["slow_yzero400_t4500"]["sylvester_min_pivot"] > 0.0
-    R_fast_lo = DIv(str(bist["fast_yzero20_t100"]["R"][0]))
-    assert R_fast_lo.lo > Decimal(400)
-    # Re-verify T_inf(FAST) >= lower bound using 60-digit Decimal!
-    M_320 = DIv(935)
-    T_fast_inf = bracket_root_monotone(
-        lambda T: F0 * div_ln(DIv(1) + (M_320 + R_fast_lo + BETA_A * T) / (CHI_A * A0)) - DIv("0.8") * T,
-        "3.0", "3.4",
-    )
-    T_slow_cap = DIv(str(bist["slow_yzero400_t4500"]["T_cap_all_time"]))
-    R_slow_cap = DIv(str(bist["slow_yzero400_t4500"]["R_cap_all_time"]))
-    gap_bist = float((T_fast_inf - T_slow_cap).lo)
-    assert gap_bist > 0.68
-    assert float((R_fast_lo / R_slow_cap).lo) > 8.5
-    # Independent RK4 point check inside certified boxes!
-    rf_pt = rk4_model_A(320, 20, 0.8, 0.4, 2.8, 420, 3, dt=0.05, tmax=100.0)
-    assert bist["fast_yzero20_t100"]["T"][0] <= rf_pt[4] <= bist["fast_yzero20_t100"]["T"][1]
-    assert bist["fast_yzero20_t100"]["R"][0] <= rf_pt[5] <= bist["fast_yzero20_t100"]["R"][1]
+    # [5] Certified Interval Rate-Induced Tipping Cross-Check (full t -> inf proofs + 60-digit re-verification!)
+    def verify_rit_case(case, fast_key, slow_key, E_cum, yz_fast, lam_s, kap_s, Lmax_s, min_gap, min_ratio):
+        M_tot = DIv(615 + E_cum)
+        lam_d, Lm_d, Tc_d = DIv(str(lam_s)), DIv(str(Lmax_s)), DIv("2.8")
+        fk, sk = case[fast_key], case[slow_key]
+        # FAST: frozen 4x4 Lyapunov ellipsoid with L_max*f(T) < R_lo strictly everywhere on E_4!
+        assert fk["frozen_lyapunov_certified"] is True
+        assert fk["sylvester_min_pivot"] > 0.0
+        assert fk["max_gap_ellipsoid"] < 0.0
+        assert fk["r_in"] < fk["r_cap"]
+        R_fast_lo = DIv(str(fk["R"][0]))
+        T_max_ell = DIv(str(fk["T_max_ellipsoid"]))
+        gap_ell_60 = Lm_d * div_sigmoid(K_SIG * (T_max_ell - Tc_d)) - R_fast_lo
+        assert gap_ell_60.hi < 0, f"{fast_key}: ellipsoid not strictly frozen: {gap_ell_60.hi}"
+        T_fast_inf = bracket_root_monotone(
+            lambda T: F0 * div_ln(DIv(1) + (M_tot + R_fast_lo + BETA_A * T) / (CHI_A * A0)) - lam_d * T,
+            "2.5", "3.5",
+        )
+        assert T_fast_inf.lo >= Decimal(str(fk["T_inf_interval"][0])) - Decimal("1e-12")
+        # SLOW: 5D positively invariant active-release cone K(alpha, rho) around u* (never enters frozen branch!)
+        assert sk["saw_switch"] is False
+        assert sk["active_cone_certified"] is True
+        assert sk["g_margin"] > 0.0 and sk["mu_eff"] > 0.0
+        assert sk["wall_margin"] > 0.0 and sk["q_wall_min_pivot"] > 0.0
+        assert -sk["rho"] <= sk["z1_entry"][0] and sk["z1_entry"][1] < 0.0
+        assert sk["entry_ratio"] < sk["alpha"]
+        T_star_60 = bracket_root_monotone(lambda T: phi_A(T, lam_d, Lm_d, Tc_d) - M_tot, "2.2", "2.8")
+        R_star_60 = Lm_d * div_sigmoid(K_SIG * (T_star_60 - Tc_d))
+        assert Decimal(str(sk["T_star_interval"][0])) - Decimal("1e-12") <= T_star_60.lo
+        assert T_star_60.hi <= Decimal(str(sk["T_star_interval"][1])) + Decimal("1e-12")
+        assert Decimal(str(sk["R_star_interval"][0])) - Decimal("1e-12") <= R_star_60.lo
+        assert R_star_60.hi <= Decimal(str(sk["R_star_interval"][1])) + Decimal("1e-12")
+        gap_60 = float((T_fast_inf - T_star_60).lo)
+        rat_60 = float((R_fast_lo / R_star_60).lo)
+        assert gap_60 >= min_gap and abs(gap_60 - case["certified_T_inf_gap_lower_bound_K"]) < 1e-8
+        assert rat_60 >= min_ratio and abs(rat_60 - case["certified_R_ratio_lower_bound"]) < 1e-7
+        # Independent RK4 point checks inside certified interval boxes (fine dt=0.01 across the Lipschitz kink)!
+        rf_pt = rk4_model_A(E_cum, yz_fast, lam_s, kap_s, 2.8, Lmax_s, 3, dt=0.01, tmax=1500.0)
+        assert fk["T"][0] <= rf_pt[4] <= fk["T"][1], f"{fast_key} RK4 T={rf_pt[4]} outside {fk['T']}"
+        assert fk["R"][0] <= rf_pt[5] <= fk["R"][1], f"{fast_key} RK4 R={rf_pt[5]} outside {fk['R']}"
+        t_slow_end = 5600.0 if E_cum == 320 else 3300.0
+        rs_pt = rk4_model_A(E_cum, 400.0, lam_s, kap_s, 2.8, Lmax_s, 3, dt=0.25, tmax=t_slow_end)
+        assert sk["T"][0] <= rs_pt[4] <= sk["T"][1], f"{slow_key} RK4 T={rs_pt[4]} outside {sk['T']}"
+        assert sk["R"][0] <= rs_pt[5] <= sk["R"][1], f"{slow_key} RK4 R={rs_pt[5]} outside {sk['R']}"
+        return gap_60, rat_60
 
-    mono = cert["monotone_modelA_E780"]
-    assert mono["slow_yzero400_t2800"]["lyapunov_certified"] is True
-    assert mono["certified_T_inf_gap_lower_bound_K"] > 0.12
-    assert mono["certified_R_ratio_lower_bound"] > 1.97
+    gap_bist, rat_bist = verify_rit_case(
+        cert["bistable_modelA_E320"], "fast_yzero20_t1500", "slow_yzero400_t5600",
+        320, 20.0, 0.8, 0.4, 420.0, 0.711, 9.49,
+    )
+    gap_mono, rat_mono = verify_rit_case(
+        cert["monotone_modelA_E780"], "fast_yzero30_t1500", "slow_yzero400_t3300",
+        780, 30.0, 1.0, 0.73, 300.0, 0.148, 1.98,
+    )
 
     # Check delayed tipping at kap=0.4 (Hopf + ratchet pinning; NOT a saddle-node ghost)
     # and true Delta E^{-1/2} saddle-node ghost scaling at kap=0.73!
@@ -711,8 +778,8 @@ def main():
     assert gd[0]["t_half"] < gd[1]["t_half"]
     assert all(gd[i]["t_half"] > gd[i + 1]["t_half"] for i in range(4, len(gd) - 1))
     print(
-        f"[PASS 5/8] Certified RIT (bistable E=320 < E_-={float(E_lo.lo):.2f}: gap >= {gap_bist:.5f} K, "
-        f"R ratio >= {float((R_fast_lo/R_slow_cap).lo):.2f}x; monotone E=780: gap >= {mono['certified_T_inf_gap_lower_bound_K']:.5f} K)"
+        f"[PASS 5/8] Certified RIT t->inf (bistable E=320 < E_-={float(E_lo.lo):.2f}: gap >= {gap_bist:.5f} K, "
+        f"R ratio >= {rat_bist:.2f}x; monotone E=780: gap >= {gap_mono:.5f} K, R ratio >= {rat_mono:.2f}x)"
     )
     checks += 1
 
