@@ -1,0 +1,6 @@
+*.pyc
+__pycache__/
+*.o
+solve_fixed
+pc1252_suite
+prove_ri

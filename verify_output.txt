@@ -1,0 +1,18 @@
+PC-1252 VERIFICATION REPORT (pure stdlib + 60-digit Decimal intervals)
+[PASS 1/7] Artifact integrity (3 files, hash_enforced=True)
+[PASS 2/7] Archive forensic audit (4096 replicas, +0.55 GtC exact Riemann identity, mode 1 collapse <= 0.0073 K)
+           Model A cusp L300_Tc1.8: lam_cusp in (0.813, 0.818) [min_dphi<-1.7887, min_pos>1.7542]
+           Model A cusp L420_Tc1.8: lam_cusp in (1.032, 1.038) [min_dphi<-2.3203, min_pos>2.3886]
+           Model A cusp L420_Tc2.5: lam_cusp in (0.941, 0.946) [min_dphi<-2.0766, min_pos>2.5834]
+           Model A cusp L420_Tc2.8: lam_cusp in (0.908, 0.913) [min_dphi<-2.1716, min_pos>2.8313]
+           Model A cusp L420_Tc3.0: lam_cusp in (0.887, 0.892) [min_dphi<-2.9691, min_pos>2.2536]
+           Model B cusp L200_Tc2.0: lam_cusp in (0.751, 0.756) [min_dphi<-1.3655, min_pos>1.2279]
+           Model B cusp L350_Tc2.0: lam_cusp in (1.149, 1.155) [min_dphi<-1.5508, min_pos>1.8494]
+           Model B cusp L420_Tc2.0: lam_cusp in (1.320, 1.326) [min_dphi<-1.7320, min_pos>1.7889]
+           Model B cusp L350_Tc2.5: lam_cusp in (1.110, 1.116) [min_dphi<-1.6471, min_pos>2.0159]
+[PASS 3/7] 60-digit cusp-fold & CDR: E_-=323.90724, E_+=346.36742, rev_width=22.460 GtC, rat_CDR=340.60 GtC (15.16x)
+[PASS 4/7] Convergence (RK4 err 1.21e-11, mass 5.23e-12), super-additivity (+0.0772 K), opposite-sign kinetic ZEC (etaC: +0.172 vs etaH: -1.112)
+[PASS 5/7] Certified RIT (bistable E=320 < E_-=323.91: gap >= 0.69853 K, R ratio >= 9.32x; monotone E=780: gap >= 0.14629 K)
+[PASS 6/7] Model B (Joos 100 GtC 1000yr: AF=0.254 SF=0.587 LF=0.159; ZEC150 m3: -0.117 -> +0.068 -> +0.532 K)
+[PASS 7/7] Repository layout & zero-bytecode hygiene
+ALL CHECKS PASSED: 7/7
